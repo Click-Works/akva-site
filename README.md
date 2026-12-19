@@ -26,3 +26,23 @@ Um repositório só, um domínio só:
   para `click-works.github.io`), preservar MX/SPF do iCloud, ativar
   HTTPS no Pages e remover o `noindex` do placeholder quando o site
   real entrar.
+
+## Disponibilidade e fechamento de reserva direta
+
+- `availability.json` é um snapshot público só com intervalos de noites
+  ocupadas (`occupied: [[checkin, checkout], ...]`) e `updatedAt`. Nunca
+  publicar nele nome de hóspede, código de reserva ou a URL do iCal do
+  Airbnb (sensível).
+- Fonte: espaço Calendário AKVA, que sincroniza com o Airbnb a cada
+  5 minutos. Rotina de atualização do site: sincronizar o Calendário,
+  exportar apenas os intervalos confirmados futuros para
+  `availability.json` com novo `updatedAt` e publicar. Ideal: backend
+  servindo esse JSON atualizado a cada poucos minutos; enquanto for
+  snapshot, o formulário mostra a data/hora da atualização e não promete
+  tempo real.
+- O formulário desabilita noites ocupadas e valida que o período não
+  contém noite ocupada, mas isso não fecha a reserva: o backend/atendimento
+  deve reconferir a disponibilidade, **bloquear as datas no Airbnb e
+  verificar o bloqueio antes de confirmar ao hóspede e antes do
+  pagamento**. Se o hóspede desistir/cancelar, desbloquear no Airbnb para
+  a data voltar à venda.
