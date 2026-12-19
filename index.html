@@ -88,7 +88,7 @@ button.btn{border:0;cursor:pointer;font-size:16px}
 @media(max-width:560px){.service-grid{grid-template-columns:1fr}.service.wide{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.hero video{display:none}}
 
-header{padding:10px 5vw;background:rgba(20,20,20,.55);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(255,255,255,.14)}
+header{padding:10px 5vw;background:#fff;color:#111;border-bottom:1px solid #e8e2d6;box-shadow:0 1px 12px rgba(0,0,0,.06)}header nav a{color:#111}header .cta{background:#111;color:#fff}
 header img{height:26px}nav{font-size:12px;letter-spacing:.02em;text-transform:none;align-items:center}nav .cta{padding:7px 16px}
 .hero{min-height:108svh;padding:0;background:#111}
 .hero-bg{position:absolute;inset:-12% 0;width:100%;height:124%;object-fit:cover;will-change:transform}
@@ -195,8 +195,19 @@ header img{height:26px}nav{font-size:12px;letter-spacing:.02em;text-transform:no
 <select name="petQty"><option value="1">1 pet</option><option value="2">2 pets</option></select><small style="font-weight:400;text-transform:none;letter-spacing:0;color:#666">Máximo de dois pets.</small></label>
 <label class="field">Seu nome<input name="name" autocomplete="name" required placeholder="Nome completo"></label>
 <label class="field">WhatsApp ou e-mail<input name="contact" autocomplete="email" required placeholder="Para o atendimento responder"></label>
-<label class="field full">Experiências opcionais (cobradas à parte)
-<select name="extras"><option value="nenhuma por enquanto">Nenhuma por enquanto</option><option>Quero saber do café da manhã</option><option>Quero saber da surpresa romântica</option><option>Quero saber do piquenique</option><option>Quero saber da fogueira</option></select></label>
+<fieldset class="field full" style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:7px">Experiências opcionais (cobradas à parte)</legend>
+<span class="choice" style="flex-direction:column;align-items:flex-start;gap:9px;text-transform:none;letter-spacing:0;font-weight:400">
+<label><input type="checkbox" name="extras" value="cafe-da-manha" data-price="210" data-per="noite"> Café da manhã — R$ 210/dia por casal</label>
+<label><input type="checkbox" name="extras" value="surpresa-romantica"> Surpresa romântica <small style="color:#666">(valor confirmado no atendimento)</small></label>
+<label><input type="checkbox" name="extras" value="piquenique"> Piquenique <small style="color:#666">(valor confirmado no atendimento)</small></label>
+<label><input type="checkbox" name="extras" value="fogueira-lenha"> Fogueira e lenha <small style="color:#666">(valor confirmado no atendimento)</small></label>
+<label><input type="checkbox" name="extras" value="massagem"> Massagem sensorial <small style="color:#666">(valor confirmado no atendimento)</small></label>
+</span></fieldset>
+<fieldset class="field full" style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:7px">Forma de pagamento</legend>
+<span class="choice" style="flex-direction:column;align-items:flex-start;gap:9px;text-transform:none;letter-spacing:0;font-weight:400">
+<label><input type="radio" name="payment" value="pix" checked> Pix à vista</label>
+<label style="color:#999"><input type="radio" name="payment" value="cartao" disabled> Cartão de crédito <small>(em breve)</small></label>
+</span><small style="font-weight:400;text-transform:none;letter-spacing:0;color:#666">Nenhuma cobrança é feita neste formulário: o pagamento é combinado após a confirmação de disponibilidade e preço.</small></fieldset>
 <label class="field full">Algo que devemos saber?<textarea name="notes" rows="3" placeholder="Aniversário, chegada tarde, pedido especial…"></textarea></label>
 </div>
 <div class="summary" id="booking-summary">Selecione as datas para ver o resumo. Check-in a partir das 15h · checkout até as 12h.</div>
@@ -208,6 +219,10 @@ header img{height:26px}nav{font-size:12px;letter-spacing:.02em;text-transform:no
 // Integração: defina a URL do backend/atendimento Muse quando estiver no ar.
 // Sem endpoint, o pedido fica registrado neste aparelho e nada é cobrado nem confirmado.
 window.AKVA_BOOKING_ENDPOINT = window.AKVA_BOOKING_ENDPOINT || "";
+// Preço: endpoint de cotação (backend) deve responder {airbnbTotal:number} para ?checkin&checkout&petQty.
+// Sem endpoint, nenhum preço ao vivo é exibido — o atendimento confirma o total do Airbnb e aplica -7% na direta.
+window.AKVA_QUOTE_ENDPOINT = window.AKVA_QUOTE_ENDPOINT || "";
+window.AKVA_PRICING = window.AKVA_PRICING || {directDiscount:0.07, petFee:150, airbnbTotal:null};
 (function(){
   var modal=document.getElementById('booking'), form=document.getElementById('booking-form'),
       summary=document.getElementById('booking-summary'), status=document.getElementById('booking-status');
@@ -227,16 +242,27 @@ window.AKVA_BOOKING_ENDPOINT = window.AKVA_BOOKING_ENDPOINT || "";
     var pq=document.getElementById('pet-qty-wrap');pq.hidden=!pet;pq.style.display=pet?'flex':'none';
     if(form.checkin.value){var d=new Date(form.checkin.value+'T12:00:00');d.setDate(d.getDate()+1);form.checkout.min=iso(d)}
     var n=nights();
-    summary.textContent=(n>0?('Resumo: '+fmt(form.checkin.value)+' → '+fmt(form.checkout.value)+' · '+n+(n===1?' noite':' noites')+' · casal'+(pet?(' · com '+form.petQty.value+(form.petQty.value==='1'?' pet':' pets')):' · sem pet')+'\nCheck-in a partir das 15h · checkout até as 12h.\nPreço final e disponibilidade são confirmados pelo atendimento antes do pagamento.')
+    var extrasSel=[].slice.call(form.querySelectorAll('input[name=extras]:checked'));
+    var brl=function(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})};
+    var known=0,lines=[];
+    extrasSel.forEach(function(x){if(x.dataset.price){var v=Number(x.dataset.price)*(x.dataset.per==='noite'?Math.max(n,1):1);known+=v;lines.push('Café da manhã: '+brl(v))}else lines.push(x.parentNode.textContent.trim().split('(')[0].trim()+': valor a confirmar')});
+    if(pet){var pf=window.AKVA_PRICING.petFee*Number(form.petQty.value);known+=pf;lines.push('Pet: '+brl(pf))}
+    var priceLine='Diária: o atendimento confirma o total do Airbnb para as datas e aplica -7% na reserva direta.';
+    if(window.AKVA_PRICING.airbnbTotal){var at=window.AKVA_PRICING.airbnbTotal,dt=at*(1-window.AKVA_PRICING.directDiscount);priceLine='Airbnb: '+brl(at)+' · Direta (-7%): '+brl(dt)+(known?(' · Extras conhecidos: '+brl(known)+' · Total parcial: '+brl(dt+known)):'')}
+    summary.textContent=(n>0?('Resumo: '+fmt(form.checkin.value)+' → '+fmt(form.checkout.value)+' · '+n+(n===1?' noite':' noites')+' · casal'+(pet?(' · com '+form.petQty.value+(form.petQty.value==='1'?' pet':' pets')):' · sem pet')+'\nCheck-in a partir das 15h · checkout até as 12h.\n'+priceLine+(lines.length?('\n'+lines.join('\n')):'')+'\nPagamento: Pix à vista, combinado após a confirmação. Disponibilidade confirmada pelo atendimento antes do pagamento.')
       :'Selecione as datas para ver o resumo. Check-in a partir das 15h · checkout até as 12h.');
   }
-  form.addEventListener('input',update); form.addEventListener('change',update); update();
+  form.addEventListener('input',update); form.addEventListener('change',function(){update();
+    if(window.AKVA_QUOTE_ENDPOINT&&form.checkin.value&&form.checkout.value&&nights()>0){
+      fetch(window.AKVA_QUOTE_ENDPOINT+'?checkin='+form.checkin.value+'&checkout='+form.checkout.value+'&petQty='+(form.pet.value==='sim'?form.petQty.value:0))
+      .then(function(r){return r.json()}).then(function(q){if(q&&q.airbnbTotal){window.AKVA_PRICING.airbnbTotal=q.airbnbTotal;update()}}).catch(function(){});
+    }}); update();
   form.addEventListener('submit',function(e){
     e.preventDefault();
     if(nights()<1){status.textContent='Confira as datas: o checkout precisa ser depois do check-in.';return}
     var data={checkin:form.checkin.value,checkout:form.checkout.value,nights:nights(),guests:2,
       pet:form.pet.value==='sim',petQty:form.pet.value==='sim'?Number(form.petQty.value):0,
-      name:form.name.value.trim(),contact:form.contact.value.trim(),extras:form.extras.value,
+      name:form.name.value.trim(),contact:form.contact.value.trim(),extras:[].slice.call(form.querySelectorAll('input[name=extras]:checked')).map(function(x){return x.value}),payment:{method:form.payment.value,installments:1,gateway:null},pricing:{directDiscount:window.AKVA_PRICING.directDiscount,airbnbTotal:window.AKVA_PRICING.airbnbTotal},
       notes:form.notes.value.trim(),source:'site-akva',requestedAt:new Date().toISOString()};
     status.textContent='Enviando pedido…';
     function done(msg){status.textContent=msg}
