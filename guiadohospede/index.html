@@ -152,7 +152,7 @@ function comoChegarHTML(suf,refs){return `<h2 style="margin-top:4px">Como chegar
 ['Pedra da entrada','Ao ver a pedra, você chegou à entrada do terreno; siga o caminho de pedra até o chalé.','pedra']]
 .map(o=>`<div class="card"><b>${o[0]}</b><p>${o[1]}</p>${o[2]?`<button onclick="const i=this.nextElementSibling;i.style.display=i.style.display=='block'?'none':'block';this.textContent=i.style.display=='block'?'Esconder foto':'Ver foto'" style="margin-top:9px;background:#e9ecdf;color:#3e4f35;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer">Ver foto</button><img src="${REF_FOTOS[o[2]]}" alt="${o[0]}" style="display:none;width:100%;border-radius:12px;margin-top:10px">`:''}</div>`).join('')+`</div>`:'');}
 
-function expItem(i){if(!EXPSEL[i])EXPSEL[i]={on:false,qtd:1,data:'',hora:i===3?'16:00':'',checkin:true,linhas:[{data:'',hora:'08:30'}],restricoes:[],restricaoLivre:'',restAberto:false};return EXPSEL[i]}
+function expItem(i){if(!EXPSEL[i])EXPSEL[i]={on:false,qtd:1,data:'',hora:i===3?'16:00':'',checkin:true,linhas:[{data:'',hora:'08:30'}],restricoes:[],restricaoLivre:'',restAberto:false,vinho:''};return EXPSEL[i]}
 function fmtData(d){if(!d)return'';const[a,m,dd]=d.split('-');return dd+'/'+m+'/'+a}
 function horarios(ini,fim,sel,placeholder){let o=placeholder?`<option value="" ${sel?'':'selected'}>Horário</option>`:'';
  for(let t=ini;t<=fim;t+=30){const h=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
@@ -162,8 +162,13 @@ function expDetalhe(e,st){
   const rs=[...(st.restricoes||[]),...(st.restricaoLivre&&st.restricaoLivre.trim()?[st.restricaoLivre.trim()]:[])];
   if(rs.length)ls.push('⚠️ Restrições alimentares: '+rs.join(', '));return ls;}
  if(e[0]==='Fogueira sob as estrelas')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' — 1 kit no chalé');
- if(e[0]==='Surpresa romântica'||e[0]==='Pic-nic na montanha')
-  return[st.checkin?'📅 No dia do check-in':'📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')];
+ if(e[0]==='Surpresa romântica'||e[0]==='Pic-nic na montanha'){
+  const ls=[st.checkin?'📅 No dia do check-in':'📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')];
+  if(e[0]==='Pic-nic na montanha'){
+   if(st.vinho)ls.push('🍷 Vinho: '+st.vinho.toLowerCase());
+   const rs=[...(st.restricoes||[]),...(st.restricaoLivre&&st.restricaoLivre.trim()?[st.restricaoLivre.trim()]:[])];
+   if(rs.length)ls.push('⚠️ Restrições: '+rs.join(', '));}
+  return ls;}
  return['📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')+' — preferência, a confirmar disponibilidade'];}
 function expFalta(e,st){
  if(e[0]==='Café da manhã nas nuvens'||e[0]==='Fogueira sob as estrelas')return st.linhas.some(l=>!l.data);
@@ -184,6 +189,71 @@ function atualizarContratar(){
  btn.style.opacity=r.sel.length?'1':'.45';btn.style.pointerEvents=r.sel.length?'auto':'none';
  tot.textContent=r.sel.length?('Total estimado: '+(r.partir?'a partir de ':'')+'R$ '+r.total.toLocaleString('pt-BR')):'Selecione ao menos uma experiência';
  aviso.textContent=r.falta?'Escolha a data (e o horário, quando houver) de cada experiência selecionada.':'';}
+
+function restricoesHTML(i,st,opcoes,titulo,extra){
+ const total=st.restricoes.length+(st.restricaoLivre.trim()?1:0)+(st.vinho?1:0);
+ return `<div style="margin-top:12px;border-top:1px solid #e6e6e2;padding-top:10px">
+ <button onclick="const st=expItem(${i});st.restAberto=!st.restAberto;render()" aria-expanded="${st.restAberto}" style="width:100%;background:none;border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:14px;color:#3e4f35;text-align:left"><span>${titulo} <span style="font-weight:500;color:#888">(opcional)</span>${total?` <span style="background:#4a5d3f;color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px">${total}</span>`:''}</span><span aria-hidden="true">${st.restAberto?'⌃':'⌄'}</span></button>
+ ${st.restAberto?`${extra||''}<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">${opcoes.map(r=>`<button onclick="const st=expItem(${i});const k=st.restricoes.indexOf('${r}');if(k>=0)st.restricoes.splice(k,1);else st.restricoes.push('${r}');render()" aria-pressed="${st.restricoes.includes(r)}" style="border:1px solid ${st.restricoes.includes(r)?'#4a5d3f':'#c9d2c0'};background:${st.restricoes.includes(r)?'#4a5d3f':'#fff'};color:${st.restricoes.includes(r)?'#fff':'#3e4f35'};border-radius:999px;padding:8px 13px;font-weight:650;font-size:13px;cursor:pointer">${r}</button>`).join('')}</div>
+ <input type="text" value="${st.restricaoLivre.replace(/"/g,'&quot;')}" placeholder="Outra restrição ou observação" oninput="expItem(${i}).restricaoLivre=this.value;atualizarContratar()" style="width:100%;box-sizing:border-box;height:42px;border:1px solid #c9d2c0;border-radius:10px;padding:0 10px;font-size:14.5px;background:#fff;color:#222;margin-top:9px">`:''}
+ </div>`;}
+function vinhoHTML(i,st){
+ return `<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin:8px 0 5px">Vinho da cesta</div>
+ <div style="display:flex;flex-wrap:wrap;gap:7px">${['Tinto seco','Tinto suave','Branco','Rosé','Sem álcool'].map(v=>`<button onclick="const st=expItem(${i});st.vinho=st.vinho==='${v}'?'':'${v}';render()" aria-pressed="${st.vinho===v}" style="border:1px solid ${st.vinho===v?'#4a5d3f':'#c9d2c0'};background:${st.vinho===v?'#4a5d3f':'#fff'};color:${st.vinho===v?'#fff':'#3e4f35'};border-radius:999px;padding:8px 13px;font-weight:650;font-size:13px;cursor:pointer">${v}</button>`).join('')}</div>
+ <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin:12px 0 0">Restrições</div>`;}
+function expCampos(e,i,st){
+ const rot=t=>`<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:4px">${t}</div>`;
+ const data=(val,on,dis)=>`<div class="exp-campo">${rot('Data')}<input type="date" value="${val}" ${dis?'disabled':''} onchange="${on}"></div>`;
+ const hora=(opts,on,dis)=>`<div class="exp-campo">${rot('Horário')}<select ${dis?'disabled':''} onchange="${on}">${opts}</select></div>`;
+ const qtd=rot(e[8])+`<div style="display:flex;align-items:center;gap:8px"><button onclick="const st=expItem(${i});st.qtd=Math.max(1,st.qtd-1);render()" style="width:34px;height:42px;border-radius:10px;border:1px solid #c9d2c0;background:#fff;font-size:18px;font-weight:700;color:#3e4f35;cursor:pointer">−</button><b style="min-width:18px;text-align:center">${st.qtd}</b><button onclick="const st=expItem(${i});st.qtd=Math.min(10,st.qtd+1);render()" style="width:34px;height:42px;border-radius:10px;border:1px solid #c9d2c0;background:#fff;font-size:18px;font-weight:700;color:#3e4f35;cursor:pointer">+</button></div>`;
+ const remover=(j,rotulo)=>st.linhas.length>1?`<button onclick="expItem(${i}).linhas.splice(${j},1);render()" aria-label="${rotulo}" style="width:38px;height:42px;border-radius:10px;border:1px solid #e0c9c9;background:#fff;color:#a33;font-size:17px;cursor:pointer">×</button>`:'<span style="width:38px"></span>';
+ if(e[0]==='Café da manhã nas nuvens')
+  return st.linhas.map((l,j)=>`<div style="display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:end">
+   ${data(l.data,`expItem(${i}).linhas[${j}].data=this.value;atualizarContratar()`)}
+   ${hora(horarios(420,570,l.hora),`expItem(${i}).linhas[${j}].hora=this.value;atualizarContratar()`)}
+   ${remover(j,'Remover manhã')}</div>`).join('')+
+   `<button onclick="expItem(${i}).linhas.push({data:'',hora:'08:30'});render()" style="margin-top:10px;background:#e9ecdf;color:#3e4f35;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13.5px;cursor:pointer">+ Adicionar outra manhã</button>`+
+restricoesHTML(i,st,['Vegetariana','Vegana','Sem glúten','Sem lactose','Sem açúcar','Sem castanhas e nozes','Sem carne vermelha'],'Restrições alimentares');
+ if(e[0]==='Fogueira sob as estrelas')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' — 1 kit no chalé');
+ if(e[0]==='Surpresa romântica'||e[0]==='Pic-nic na montanha'){
+  const ls=[st.checkin?'📅 No dia do check-in':'📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')];
+  if(e[0]==='Pic-nic na montanha'){
+   if(st.vinho)ls.push('🍷 Vinho: '+st.vinho.toLowerCase());
+   const rs=[...(st.restricoes||[]),...(st.restricaoLivre&&st.restricaoLivre.trim()?[st.restricaoLivre.trim()]:[])];
+   if(rs.length)ls.push('⚠️ Restrições: '+rs.join(', '));}
+  return ls;}
+ return['📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')+' — preferência, a confirmar disponibilidade'];}
+function expFalta(e,st){
+ if(e[0]==='Café da manhã nas nuvens'||e[0]==='Fogueira sob as estrelas')return st.linhas.some(l=>!l.data);
+ if(e[0]==='Surpresa romântica'||e[0]==='Pic-nic na montanha')return!st.checkin&&(!st.data||!st.hora);
+ return!st.data||!st.hora;}
+function expQtd(e,st){return(e[0]==='Café da manhã nas nuvens'||e[0]==='Fogueira sob as estrelas')?st.linhas.length:st.qtd}
+function expResumo(){
+ const sel=EXP.map((e,i)=>({e,i,st:expItem(i)})).filter(x=>x.st.on);
+ let total=0,partir=false;const linhas=[];
+ sel.forEach(({e,st})=>{const q=expQtd(e,st);total+=e[6]*q;if(e[0]==='Surpresa romântica')partir=true;
+  linhas.push(e[7]+' *'+e[0]+'*'+(e[8]?' — '+q+' '+(q===1?e[8].slice(0,-1):e[8]):'')+'\n'+expDetalhe(e,st).join('\n')+'\n💰 R$ '+(e[6]*q).toLocaleString('pt-BR')+(e[0]==='Surpresa romântica'?' (a partir de)':''));});
+ const msg='Olá! 🤍 Irei me hospedar no AKVA e gostaria de contratar:\n\n'+linhas.join('\n\n')+'\n\n🧾 *Total estimado: '+(partir?'a partir de ':'')+'R$ '+total.toLocaleString('pt-BR')+'*\n\nPodem confirmar a disponibilidade? 🙏';
+ return{sel,total,partir,msg,falta:sel.some(x=>expFalta(x.e,x.st))};}
+function atualizarContratar(){
+ const r=expResumo(),btn=document.getElementById('btnContratar'),tot=document.getElementById('expTotal'),aviso=document.getElementById('expAviso');
+ if(!btn)return;
+ btn.href='https://wa.me/5513996108805?text='+encodeURIComponent(r.msg);
+ btn.style.opacity=r.sel.length?'1':'.45';btn.style.pointerEvents=r.sel.length?'auto':'none';
+ tot.textContent=r.sel.length?('Total estimado: '+(r.partir?'a partir de ':'')+'R$ '+r.total.toLocaleString('pt-BR')):'Selecione ao menos uma experiência';
+ aviso.textContent=r.falta?'Escolha a data (e o horário, quando houver) de cada experiência selecionada.':'';}
+
+function restricoesHTML(i,st,opcoes,titulo,extra){
+ const total=st.restricoes.length+(st.restricaoLivre.trim()?1:0)+(st.vinho?1:0);
+ return `<div style="margin-top:12px;border-top:1px solid #e6e6e2;padding-top:10px">
+ <button onclick="const st=expItem(${i});st.restAberto=!st.restAberto;render()" aria-expanded="${st.restAberto}" style="width:100%;background:none;border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:14px;color:#3e4f35;text-align:left"><span>${titulo} <span style="font-weight:500;color:#888">(opcional)</span>${total?` <span style="background:#4a5d3f;color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px">${total}</span>`:''}</span><span aria-hidden="true">${st.restAberto?'⌃':'⌄'}</span></button>
+ ${st.restAberto?`${extra||''}<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">${opcoes.map(r=>`<button onclick="const st=expItem(${i});const k=st.restricoes.indexOf('${r}');if(k>=0)st.restricoes.splice(k,1);else st.restricoes.push('${r}');render()" aria-pressed="${st.restricoes.includes(r)}" style="border:1px solid ${st.restricoes.includes(r)?'#4a5d3f':'#c9d2c0'};background:${st.restricoes.includes(r)?'#4a5d3f':'#fff'};color:${st.restricoes.includes(r)?'#fff':'#3e4f35'};border-radius:999px;padding:8px 13px;font-weight:650;font-size:13px;cursor:pointer">${r}</button>`).join('')}</div>
+ <input type="text" value="${st.restricaoLivre.replace(/"/g,'&quot;')}" placeholder="Outra restrição ou observação" oninput="expItem(${i}).restricaoLivre=this.value;atualizarContratar()" style="width:100%;box-sizing:border-box;height:42px;border:1px solid #c9d2c0;border-radius:10px;padding:0 10px;font-size:14.5px;background:#fff;color:#222;margin-top:9px">`:''}
+ </div>`;}
+function vinhoHTML(i,st){
+ return `<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin:8px 0 5px">Vinho da cesta</div>
+ <div style="display:flex;flex-wrap:wrap;gap:7px">${['Tinto seco','Tinto suave','Branco','Rosé','Sem álcool'].map(v=>`<button onclick="const st=expItem(${i});st.vinho=st.vinho==='${v}'?'':'${v}';render()" aria-pressed="${st.vinho===v}" style="border:1px solid ${st.vinho===v?'#4a5d3f':'#c9d2c0'};background:${st.vinho===v?'#4a5d3f':'#fff'};color:${st.vinho===v?'#fff':'#3e4f35'};border-radius:999px;padding:8px 13px;font-weight:650;font-size:13px;cursor:pointer">${v}</button>`).join('')}</div>
+ <div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin:12px 0 0">Restrições</div>`;}
 function expCampos(e,i,st){
  const rot=t=>`<div style="font-size:11px;font-weight:700;text-transform:uppercase;color:#888;margin-bottom:4px">${t}</div>`;
  const data=(val,on,dis)=>`<div class="exp-campo">${rot('Data')}<input type="date" value="${val}" ${dis?'disabled':''} onchange="${on}"></div>`;
@@ -213,7 +283,8 @@ function expCampos(e,i,st){
    <input type="checkbox" ${st.checkin?'checked':''} onchange="expItem(${i}).checkin=this.checked;render()" style="width:22px;height:22px;accent-color:#4a5d3f">No dia do check-in</label>
    <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px">
    ${data(st.data,`expItem(${i}).data=this.value;atualizarContratar()`,st.checkin)}
-   ${hora(horarios(faixa[0],faixa[1],st.hora,true),`expItem(${i}).hora=this.value;atualizarContratar()`,st.checkin)}</div>`;}
+   ${hora(horarios(faixa[0],faixa[1],st.hora,true),`expItem(${i}).hora=this.value;atualizarContratar()`,st.checkin)}</div>
+   ${e[0]==='Pic-nic na montanha'?restricoesHTML(i,st,['Vegetariana','Vegana','Sem glúten','Sem lactose','Sem castanhas e nozes','Sem carne vermelha'],'Preferências e restrições',vinhoHTML(i,st)):''}`;}
  return `<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:8px;margin-top:12px"><div class="exp-campo">${qtd}</div>
   ${data(st.data,`expItem(${i}).data=this.value;atualizarContratar()`)}
   ${hora(horarios(480,1020,st.hora,true),`expItem(${i}).hora=this.value;atualizarContratar()`)}</div>
