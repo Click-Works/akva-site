@@ -152,13 +152,15 @@ function comoChegarHTML(suf,refs){return `<h2 style="margin-top:4px">Como chegar
 ['Pedra da entrada','Ao ver a pedra, você chegou à entrada do terreno; siga o caminho de pedra até o chalé.','pedra']]
 .map(o=>`<div class="card"><b>${o[0]}</b><p>${o[1]}</p>${o[2]?`<button onclick="const i=this.nextElementSibling;i.style.display=i.style.display=='block'?'none':'block';this.textContent=i.style.display=='block'?'Esconder foto':'Ver foto'" style="margin-top:9px;background:#e9ecdf;color:#3e4f35;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:13px;cursor:pointer">Ver foto</button><img src="${REF_FOTOS[o[2]]}" alt="${o[0]}" style="display:none;width:100%;border-radius:12px;margin-top:10px">`:''}</div>`).join('')+`</div>`:'');}
 
-function expItem(i){if(!EXPSEL[i])EXPSEL[i]={on:false,qtd:1,data:'',hora:i===3?'16:00':'',checkin:true,linhas:[{data:'',hora:'08:30'}]};return EXPSEL[i]}
+function expItem(i){if(!EXPSEL[i])EXPSEL[i]={on:false,qtd:1,data:'',hora:i===3?'16:00':'',checkin:true,linhas:[{data:'',hora:'08:30'}],restricoes:[],restricaoLivre:'',restAberto:false};return EXPSEL[i]}
 function fmtData(d){if(!d)return'';const[a,m,dd]=d.split('-');return dd+'/'+m+'/'+a}
 function horarios(ini,fim,sel,placeholder){let o=placeholder?`<option value="" ${sel?'':'selected'}>Horário</option>`:'';
  for(let t=ini;t<=fim;t+=30){const h=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
   o+=`<option value="${h}" ${sel===h?'selected':''}>${h}</option>`;}return o;}
 function expDetalhe(e,st){
- if(e[0]==='Café da manhã nas nuvens')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' às '+l.hora);
+ if(e[0]==='Café da manhã nas nuvens'){const ls=st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' às '+l.hora);
+  const rs=[...(st.restricoes||[]),...(st.restricaoLivre&&st.restricaoLivre.trim()?[st.restricaoLivre.trim()]:[])];
+  if(rs.length)ls.push('⚠️ Restrições alimentares: '+rs.join(', '));return ls;}
  if(e[0]==='Fogueira sob as estrelas')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' — 1 kit no chalé');
  if(e[0]==='Surpresa romântica'||e[0]==='Pic-nic na montanha')
   return[st.checkin?'📅 No dia do check-in':'📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')];
@@ -193,7 +195,12 @@ function expCampos(e,i,st){
    ${data(l.data,`expItem(${i}).linhas[${j}].data=this.value;atualizarContratar()`)}
    ${hora(horarios(420,570,l.hora),`expItem(${i}).linhas[${j}].hora=this.value;atualizarContratar()`)}
    ${remover(j,'Remover manhã')}</div>`).join('')+
-   `<button onclick="expItem(${i}).linhas.push({data:'',hora:'08:30'});render()" style="margin-top:10px;background:#e9ecdf;color:#3e4f35;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13.5px;cursor:pointer">+ Adicionar outra manhã</button>`;
+   `<button onclick="expItem(${i}).linhas.push({data:'',hora:'08:30'});render()" style="margin-top:10px;background:#e9ecdf;color:#3e4f35;border:0;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13.5px;cursor:pointer">+ Adicionar outra manhã</button>`+
+   `<div style="margin-top:12px;border-top:1px solid #e6e6e2;padding-top:10px">
+   <button onclick="const st=expItem(${i});st.restAberto=!st.restAberto;render()" aria-expanded="${st.restAberto}" style="width:100%;background:none;border:0;padding:4px 0;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font-weight:700;font-size:14px;color:#3e4f35;text-align:left"><span>Restrições alimentares <span style="font-weight:500;color:#888">(opcional)</span>${st.restricoes.length||st.restricaoLivre.trim()?` <span style="background:#4a5d3f;color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px">${st.restricoes.length+(st.restricaoLivre.trim()?1:0)}</span>`:''}</span><span aria-hidden="true">${st.restAberto?'⌃':'⌄'}</span></button>
+   ${st.restAberto?`<div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px">${['Vegetariana','Vegana','Sem glúten','Sem lactose','Sem açúcar','Sem castanhas e nozes','Sem frutos do mar','Sem carne vermelha'].map(r=>`<button onclick="const st=expItem(${i});const k=st.restricoes.indexOf('${r}');if(k>=0)st.restricoes.splice(k,1);else st.restricoes.push('${r}');render()" aria-pressed="${st.restricoes.includes(r)}" style="border:1px solid ${st.restricoes.includes(r)?'#4a5d3f':'#c9d2c0'};background:${st.restricoes.includes(r)?'#4a5d3f':'#fff'};color:${st.restricoes.includes(r)?'#fff':'#3e4f35'};border-radius:999px;padding:8px 13px;font-weight:650;font-size:13px;cursor:pointer">${r}</button>`).join('')}</div>
+   <input type="text" value="${st.restricaoLivre.replace(/"/g,'&quot;')}" placeholder="Outra restrição ou observação" oninput="expItem(${i}).restricaoLivre=this.value;atualizarContratar()" style="width:100%;box-sizing:border-box;height:42px;border:1px solid #c9d2c0;border-radius:10px;padding:0 10px;font-size:14.5px;background:#fff;color:#222;margin-top:9px">`:''}
+   </div>`;
  if(e[0]==='Fogueira sob as estrelas')
   return st.linhas.map((l,j)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px;align-items:end">
    ${data(l.data,`expItem(${i}).linhas[${j}].data=this.value;atualizarContratar()`)}
