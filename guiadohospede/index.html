@@ -173,7 +173,7 @@ function expResumo(){
  let total=0,partir=false;const linhas=[];
  sel.forEach(({e,st})=>{const q=expQtd(e,st);total+=e[6]*q;if(e[0]==='Surpresa romântica')partir=true;
   linhas.push(e[7]+' *'+e[0]+'*'+(e[8]?' — '+q+' '+(q===1?e[8].slice(0,-1):e[8]):'')+'\n'+expDetalhe(e,st).join('\n')+'\n💰 R$ '+(e[6]*q).toLocaleString('pt-BR')+(e[0]==='Surpresa romântica'?' (a partir de)':''));});
- const msg='Olá! 🤍 Estou hospedado no AKVA e gostaria de contratar:\n\n'+linhas.join('\n\n')+'\n\n🧾 *Total estimado: '+(partir?'a partir de ':'')+'R$ '+total.toLocaleString('pt-BR')+'*\n\nPodem confirmar a disponibilidade? 🙏';
+ const msg='Olá! 🤍 Irei me hospedar no AKVA e gostaria de contratar:\n\n'+linhas.join('\n\n')+'\n\n🧾 *Total estimado: '+(partir?'a partir de ':'')+'R$ '+total.toLocaleString('pt-BR')+'*\n\nPodem confirmar a disponibilidade? 🙏';
  return{sel,total,partir,msg,falta:sel.some(x=>expFalta(x.e,x.st))};}
 function atualizarContratar(){
  const r=expResumo(),btn=document.getElementById('btnContratar'),tot=document.getElementById('expTotal'),aviso=document.getElementById('expAviso');
