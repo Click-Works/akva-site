@@ -159,7 +159,7 @@ function horarios(ini,fim,sel,placeholder){let o=placeholder?`<option value="" $
   o+=`<option value="${h}" ${sel===h?'selected':''}>${h}</option>`;}return o;}
 function expDetalhe(e,st){
  if(e[0]==='Café da manhã nas nuvens')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' às '+l.hora);
- if(e[0]==='Fogueira sob as estrelas')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' — 1 kit no chalé, montagem por vocês');
+ if(e[0]==='Fogueira sob as estrelas')return st.linhas.map(l=>'📅 '+(l.data?fmtData(l.data):'(data a definir)')+' — 1 kit no chalé');
  if(e[0]==='Surpresa romântica'||e[0]==='Pic-nic na montanha')
   return[st.checkin?'📅 No dia do check-in':'📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')];
  return['📅 '+(st.data?fmtData(st.data):'(data a definir)')+(st.hora?' às '+st.hora:' (horário a definir)')+' — preferência, a confirmar disponibilidade'];}
