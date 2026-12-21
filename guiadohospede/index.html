@@ -74,8 +74,8 @@ body{min-height:100dvh}
 .bq{cursor:default;padding:0;margin-top:14px;overflow:hidden}
 .bq-head{width:100%;background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 16px;min-height:60px;text-align:left;font:inherit}
 .bq-head h3{margin:0;font-size:18px;color:#3e4f35}
-.bq-chev{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#e9ecdf;color:#4a5d3f;display:flex;align-items:center;justify-content:center;font-size:17px;line-height:1;transition:transform .35s ease}
-.bq.open .bq-chev{transform:rotate(180deg)}
+.bq-chev{flex:0 0 auto;font-size:22px;color:#999;line-height:1;transition:transform .35s ease}
+.bq.open .bq-chev{transform:rotate(90deg)}
 .bq-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
 .bq.open .bq-body{grid-template-rows:1fr}
 .bq-inner{overflow:hidden;min-height:0}
@@ -348,7 +348,7 @@ function banheiraAquecerHTML(){
  <div class="bq-legenda"><span><b>⏻</b> Liga / desliga</span><span><b>+ −</b> Temperatura</span><span><svg viewBox="-14 -20 52 40" width="26" height="20" aria-hidden="true">${jato(0,0,1).replaceAll('#fff','#3e4f35')}</svg> Jato</span></div>
  <p class="bq-cap">O controle preto, na lateral da banheira</p>`;
  const msg=encodeURIComponent('Olá! \u{1F90D} Estou hospedado no AKVA e a banheira não está aquecendo, mesmo com o jato ligado. Provavelmente o termostato de proteção está desarmado. Podem verificar e rearmar, por favor?');
- return `<div class="card bq"><button type="button" class="bq-head" aria-expanded="false" aria-controls="bq-corpo" onclick="const c=this.closest('.bq');this.setAttribute('aria-expanded',c.classList.toggle('open'))"><h3>Como aquecer a banheira</h3><span class="bq-chev" aria-hidden="true">⌄</span></button><div class="bq-body" id="bq-corpo"><div class="bq-inner"><div class="bq-content">`+
+ return `<div class="card bq"><button type="button" class="bq-head" aria-expanded="false" aria-controls="bq-corpo" onclick="const c=this.closest('.bq');this.setAttribute('aria-expanded',c.classList.toggle('open'))"><h3>Como aquecer a banheira</h3><span class="bq-chev" aria-hidden="true">›</span></button><div class="bq-body" id="bq-corpo"><div class="bq-inner"><div class="bq-content">`+
  passo(1,[`Peça: “Alexa, encher banheira”. Ela avisa quando puder ligar e passa as instruções na hora certa — é só aguardar o aviso.`])+
  passo(2,[`Confira o nível: a água deve cobrir os bicos nas laterais internas, sem chegar perto da borda (ao entrar, o nível sobe e pode transbordar). Se os bicos estiverem fora da água, peça: “Alexa, encher mais a banheira”.`])+
  passo(3,[`Ligue no controle preto, na lateral da banheira.`])+
