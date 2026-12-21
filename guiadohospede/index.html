@@ -78,13 +78,15 @@ body{min-height:100dvh}
 .bq-step div{flex:1;min-width:0}
 .bq-step p{margin:0;color:#333;font-size:14.5px;line-height:1.55}
 .bq-step p+p{margin-top:8px}
-.bq-panel{background:#141414;border-radius:18px;padding:18px 10px 14px;display:flex;justify-content:space-around;align-items:flex-start;gap:6px;margin:16px 0 2px}
-.bq-btn{display:flex;flex-direction:column;align-items:center;gap:8px;color:#fff;flex:1}
-.bq-circle{width:56px;height:56px;border-radius:50%;border:2px solid rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:300;line-height:1}
-.bq-circle svg{width:29px;height:29px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.bq-lbl{font-size:11.5px;color:rgba(255,255,255,.85);text-align:center;line-height:1.3}
-.bq-cap{margin:8px 2px 0;font-size:12.5px;color:#6d6d6d;text-align:center}
-.bq-fecho{background:#e9ecdf;border-radius:14px;padding:13px 14px;margin-top:18px;font-size:14px;line-height:1.55;color:#3e4f35}
+.bq-panel{display:flex;justify-content:center;margin:18px 0 4px}
+.bq-panel svg{width:min(230px,72vw);height:auto;display:block}
+.bq-legenda{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:8px 0 2px;font-size:12.5px;color:#555}
+.bq-legenda span{display:inline-flex;align-items:center;gap:6px}
+.bq-legenda b{color:#3e4f35;font-size:14px}
+.bq-cap{margin:6px 2px 0;font-size:12.5px;color:#6d6d6d;text-align:center}
+.bq-fecho{background:#e9ecdf;border-radius:14px;padding:14px;margin-top:18px;font-size:14px;line-height:1.55;color:#3e4f35}
+.bq-fecho p{margin:0}
+.bq-wa{display:block;text-align:center;text-decoration:none;background:#1fa855;color:#fff;font-weight:700;font-size:15px;border-radius:999px;padding:14px 16px;margin-top:12px}
 </style>
 <div class="wrap gron" id="app"></div>
 <script>
@@ -326,20 +328,27 @@ function expCampos(e,i,st){
 
 function banheiraAquecerHTML(){
  const passo=(n,paras)=>`<div class="bq-step"><span class="bq-num">${n}</span><div>${paras.map(t=>`<p>${t}</p>`).join('')}</div></div>`;
- const painel=`<div class="bq-panel" role="img" aria-label="Botões do controle preto da banheira: liga e desliga, jato, menos e mais de temperatura">
- <div class="bq-btn"><div class="bq-circle"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.5a8 8 0 1 0 11.4 0"/></svg></div><div class="bq-lbl">Liga / desliga</div></div>
- <div class="bq-btn"><div class="bq-circle"><svg viewBox="0 0 24 24"><path d="M3 8c2.5-2 5-2 7.5 0s5 2 7.5 0 3-1.4 3-1.4"/><path d="M3 13c2.5-2 5-2 7.5 0s5 2 7.5 0 3-1.4 3-1.4"/><path d="M3 18c2.5-2 5-2 7.5 0s5 2 7.5 0 3-1.4 3-1.4"/></svg></div><div class="bq-lbl">Jato</div></div>
- <div class="bq-btn"><div class="bq-circle">−</div><div class="bq-lbl">Temperatura</div></div>
- <div class="bq-btn"><div class="bq-circle">+</div><div class="bq-lbl">Temperatura</div></div>
- </div><p class="bq-cap">Os botões do controle preto, na lateral da banheira</p>`;
+ const jato=(x,y,esc)=>`<g transform="translate(${x} ${y}) scale(${esc})" fill="#fff"><path d="M2 -16 Q-8 0 2 16 Q-12 0 2 -16Z"/><circle cx="5" cy="0" r="3.2"/><circle cx="13" cy="-8" r="2.4"/><circle cx="14" cy="0" r="2.6"/><circle cx="13" cy="8" r="2.4"/><circle cx="22" cy="-13" r="2.8"/><circle cx="23" cy="-4.5" r="3"/><circle cx="23" cy="4.5" r="3"/><circle cx="22" cy="13" r="2.8"/><circle cx="31" cy="-9" r="3.2"/><circle cx="32" cy="0" r="3.4"/><circle cx="31" cy="9" r="3.2"/></g>`;
+ const painel=`<div class="bq-panel" role="img" aria-label="Controle preto redondo da banheira: temperatura no centro, liga e desliga embaixo à esquerda, mais e menos embaixo e botão de jato à direita"><svg viewBox="0 0 240 240" aria-hidden="true">
+ <circle cx="120" cy="120" r="113" fill="#101010" stroke="#d7e5ee" stroke-width="11"/>
+ <text x="112" y="122" text-anchor="middle" font-size="62" font-weight="300" fill="#e9f7f1" font-family="ui-monospace,Menlo,monospace">32</text>
+ <text x="163" y="98" font-size="17" fill="#e9f7f1">°C</text>
+ <g stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"><path d="M66 150v18"/><path d="M53 163a19 19 0 1 0 26 0"/></g>
+ <text x="112" y="205" text-anchor="middle" font-size="38" font-weight="300" fill="#fff">+</text>
+ <text x="148" y="205" text-anchor="middle" font-size="38" font-weight="300" fill="#fff">−</text>
+ ${jato(176,142,1)}
+ </svg></div>
+ <div class="bq-legenda"><span><b>⏻</b> Liga / desliga</span><span><b>+ −</b> Temperatura</span><span><svg viewBox="-14 -20 52 40" width="26" height="20" aria-hidden="true">${jato(0,0,1).replaceAll('#fff','#3e4f35')}</svg> Jato</span></div>
+ <p class="bq-cap">O controle preto, na lateral da banheira</p>`;
+ const msg=encodeURIComponent('Olá! \u{1F90D} Estou hospedado no AKVA e a banheira não está aquecendo, mesmo com o jato ligado. Provavelmente o termostato de proteção está desarmado. Podem verificar e rearmar, por favor?');
  return `<div class="card bq"><h3>Como aquecer a banheira</h3>`+
- passo(1,[`Peça: “Alexa, encher banheira”.`,`Ela enche sozinha e, quando estiver no ponto de ligar, avisa e passa as instruções na hora certa. É só aguardar o aviso dela.`])+
- passo(2,[`Antes de ligar, confira o nível da água.`,`A água precisa cobrir os bicos da hidromassagem, que ficam nas laterais internas da banheira. Se os bicos estiverem fora da água, peça: “Alexa, encher mais a banheira”.`,`Ao mesmo tempo, a água não pode ficar perto da borda. Quando vocês entrarem, o nível sobe, e pode transbordar.`])+
- passo(3,[`Com o nível certo, ligue a banheira no controle preto, que fica na lateral dela.`])+
+ passo(1,[`Peça: “Alexa, encher banheira”. Ela avisa quando puder ligar e passa as instruções na hora certa — é só aguardar o aviso.`])+
+ passo(2,[`Confira o nível: a água deve cobrir os bicos nas laterais internas, sem chegar perto da borda (ao entrar, o nível sobe e pode transbordar). Se os bicos estiverem fora da água, peça: “Alexa, encher mais a banheira”.`])+
+ passo(3,[`Ligue no controle preto, na lateral da banheira.`])+
  painel+
- passo(4,[`Aperte o botão de jato. É ele que faz a água circular, e é circulando que ela aquece.`])+
- passo(5,[`Ajuste a temperatura nos botões “+” e “−”, até ficar do jeito que vocês gostam. O aquecimento é aos poucos, então vale ligar um pouco antes de entrar.`])+
- `<div class="bq-fecho">Se depois de uns 5 minutos a temperatura não subir nenhum grau, avise a gente pelo botão “Falar conosco” aqui do Guia, que resolvemos. 🤍</div></div>`;
+ passo(4,[`Aperte o botão de jato (o símbolo do bico jorrando, à direita do painel). É o jato que faz a água circular — e é circulando que ela aquece.`])+
+ passo(5,[`Ajuste a temperatura no “+” e no “−”. O aquecimento é aos poucos: vale ligar um pouco antes de entrar.`])+
+ `<div class="bq-fecho"><p><b>Não aqueceu?</b> Se em uns 5 minutos a temperatura não subir nenhum grau, toque no botão abaixo.</p><a class="bq-wa" href="https://wa.me/5511982800003?text=${msg}" target="_blank" rel="noopener">Avisar que não está aquecendo</a></div></div>`;
 }
 function render(){
  const _b=document.querySelector('.body'),_y=_b?_b.scrollTop:0;
