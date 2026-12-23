@@ -369,6 +369,7 @@ h+=bannerHTML(d)+`<div class="atalhos"><div class="linha"><span aria-hidden="tru
 `<a class="help" style="display:block;text-decoration:none" href="https://wa.me/5511982800003" target="_blank" rel="noopener">Precisa de ajuda? Falar conosco no WhatsApp</a>`;}
 if(S.tab==='casa'){
 h+=`<h2 style="margin-top:4px">Casa inteligente</h2><p style="color:#6d6d6d;margin:0 2px">Toque num ambiente e diga o comando. Comandos exclusivos do ${d.nome}.</p>
+<div class="note"><b>Prateleira sobre a cama</b><br>Por favor, não mexa nem desligue nada que está nela: o projetor e os equipamentos de automação fazem a casa funcionar. Se algo não responder, <a href="https://wa.me/5511982800003" target="_blank" rel="noopener" style="color:#3e4f35;font-weight:700">chama a gente no WhatsApp</a>.</div>
 <div class="chips">${[['cenas','Cenas'],['basicos','Básicos'],['ar','Ar'],['banheira','Banheira'],['projetor','Projetor']].map(c=>`<button class="chip ${S.casa===c[0]?'on':''}" onclick="S.casa='${c[0]}';render()">${c[1]}</button>`).join('')}</div>`+
 (S.casa=='basicos'
 ?BASICOS.map(g=>`<div class="card"><b>${g[0]}</b><p style="color:#3e4f35;font-weight:650">“${g[1]}”</p><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">`+g[2].map(t=>`<span style="background:#e9ecdf;color:#3e4f35;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:600">${t}</span>`).join('')+`</div></div>`).join('')
