@@ -394,21 +394,22 @@ window.AKVA_PRICING = window.AKVA_PRICING || {directDiscount:0.07, petFee:150, a
         return label;
       });
       var message=[
-        'Olá! Gostaria de solicitar uma reserva direta no AKVA Grøn.',
+        '*AKVA Grøn | Solicitação de reserva*',
+        'Olá! Gostaria de solicitar uma reserva direta.',
         '',
-        'Check-in: '+fmt(data.checkin)+' (a partir das 15h)',
-        'Checkout: '+fmt(data.checkout)+' (até as 12h)',
-        'Estadia: '+data.nights+(data.nights===1?' noite':' noites')+' · '+data.guests+' hóspedes',
-        'Pets: '+(data.petQty?data.petQty:'Não'),
-        'Experiências: '+(extrasText.length?extrasText.join('; '):'Nenhuma'),
-        'Pagamento: Pix à vista (após confirmação)',
+        '📅 *ESTADIA*',
+        '• Check-in: '+fmt(data.checkin)+' a partir das 15h',
+        '• Checkout: '+fmt(data.checkout)+' até as 12h',
+        '• '+data.nights+(data.nights===1?' noite':' noites')+' · '+data.guests+' hóspedes',
+        '• Pets: '+(data.petQty?data.petQty+(data.petQty===1?' pet':' pets'):'Não'),
         '',
-        'Nome: '+data.name,
-        'WhatsApp: '+data.whatsapp,
-        'E-mail: '+data.email
+        '✨ *EXPERIÊNCIAS*'
       ];
-      if(data.notes)message.push('Observações: '+data.notes);
-      message.push('','Aguardo confirmação da disponibilidade e do preço final.');
+      if(extrasText.length)extrasText.forEach(function(label){message.push('• '+label)});
+      else message.push('• Nenhuma selecionada');
+      message.push('','👤 *CONTATO*','• Nome: '+data.name,'• WhatsApp: '+data.whatsapp,'• E-mail: '+data.email);
+      if(data.notes)message.push('','📝 *OBSERVAÇÕES*',data.notes);
+      message.push('','💳 *PAGAMENTO*','• Pix à vista, após confirmação','','Aguardo a confirmação da disponibilidade e do valor final. Obrigado!');
       var url='https://wa.me/'+AKVA_BOOKING_WHATSAPP+'?text='+encodeURIComponent(message.join('\n'));
       done('Seu pedido ainda não foi enviado. Revise a mensagem no WhatsApp e toque em enviar. Nenhuma cobrança foi feita e a reserva ainda não está confirmada.');
       var retry=document.createElement('a');
